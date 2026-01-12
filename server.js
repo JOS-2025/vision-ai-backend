@@ -1,6 +1,7 @@
 const express = require("express");
 const Replicate = require("replicate");
 const cors = require("cors");
+const path = require("path");
 require("dotenv").config();
 
 const app = express();
@@ -25,7 +26,8 @@ app.post("/api/generate", async (req, res) => {
     }
 
     console.log("📝 Prompt received:", prompt);
-
+    app.use(express.static(path.join(__dirname, "public")));
+    
     // -------- STEP 1: TEXT → IMAGE --------
     console.log("🎨 Generating image...");
     const imagePrediction = await replicate.predictions.create({
@@ -98,4 +100,9 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () =>
   console.log(`🚀 VisionAI backend running on http://localhost:${PORT}`)
 );
+
+// SPA fallback (Express 5 safe)
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
 
